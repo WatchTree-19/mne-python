@@ -18,6 +18,7 @@ from sklearn.utils._testing import assert_allclose
 from mne import Epochs, compute_rank, create_info, pick_types, read_events
 from mne._fiff.proj import make_eeg_average_ref_proj
 from mne.cov import Covariance, _regularized_covariance
+from mne.decoding import CSP, SSD, SPoC, XdawnTransformer
 from mne.decoding._ged import (
     _get_cov_def,
     _get_restr_mat,
@@ -393,6 +394,28 @@ def test__smart_ajd_raises():
     bad_covs = np.stack([sing_pos_semidef, pos_def1, pos_def2])
     with pytest.raises(ValueError, match="positive definite"):
         _smart_ajd(bad_covs, restr_mat=None, weights=None)
+
+
+@pytest.mark.parametrize("klass", (CSP, SPoC, SSD, XdawnTransformer))
+def test_set_params(klass):
+    """Test that fit uses the parameters given to set_params."""
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(20, 4, 400)) * np.arange(1, 5)[:, np.newaxis]
+    y = np.tile([0, 1], 10)
+    X[y == 1, 1] *= 2
+    kwargs = dict(n_components=2)
+    if klass is SSD:
+        trans = dict(l_trans_bandwidth=1, h_trans_bandwidth=1)
+        kwargs.update(
+            info=create_info(4, 100.0, "eeg"),
+            filt_params_signal=dict(l_freq=8, h_freq=12, **trans),
+            filt_params_noise=dict(l_freq=6, h_freq=14, **trans),
+        )
+    default = klass(**kwargs).fit(X, y).filters_
+    want = klass(reg=0.5, **kwargs).fit(X, y).filters_
+    got = klass(**kwargs).set_params(reg=0.5).fit(X, y).filters_
+    assert not np.allclose(want, default)
+    assert_allclose(got, want)
 
 
 def test__no_op_mod():

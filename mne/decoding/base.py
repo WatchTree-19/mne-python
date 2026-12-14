@@ -154,6 +154,24 @@ class _GEDTransformer(MNETransformerMixin, BaseEstimator):
         # Expected to be implemented in child classes
         pass
 
+    def set_params(self, **params):
+        """Set the parameters of this estimator.
+
+        Parameters
+        ----------
+        **params : dict
+            Estimator parameters.
+
+        Returns
+        -------
+        self : estimator instance
+            The modified instance.
+        """
+        super().set_params(**params)
+        # The callables hold the parameters given to __init__
+        self._restore_callables()
+        return self
+
     def __setstate__(self, state):
         """Restore state from serialization."""
         required_state_keys = getattr(self, "_required_state_keys", ())

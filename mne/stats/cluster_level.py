@@ -1092,17 +1092,19 @@ def _permutation_cluster_test(
                 )
                 for idx, order in split_list(orders, n_jobs, idx=True)
             )
+        # TFCE scores are non-negative for every tail, so larger is more extreme
+        pval_tail = 1 if tfce else tail
         # include original (true) ordering
-        if tail == -1:  # up tail
+        if pval_tail == -1:  # up tail
             orig = cluster_stats.min()
-        elif tail == 1:
+        elif pval_tail == 1:
             orig = cluster_stats.max()
         else:
             orig = abs(cluster_stats).max()
         H0.insert(0, [orig])
         H0 = np.concatenate(H0)
         logger.debug("Computing cluster p-values")
-        cluster_pv = _pval_from_histogram(cluster_stats, H0, tail)
+        cluster_pv = _pval_from_histogram(cluster_stats, H0, pval_tail)
 
         # figure out how many new ones will be removed for step-down
         to_remove = np.where(cluster_pv < step_down_p)[0]

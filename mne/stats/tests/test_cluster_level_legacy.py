@@ -932,6 +932,22 @@ def test_tfce_thresholds(numba_conditional):
         assert_allclose(scores, want)
 
 
+def test_tfce_negative_tail():
+    """Test that TFCE with tail=-1 mirrors tail=1 on sign-flipped data."""
+    rng = np.random.default_rng(0)
+    data = rng.normal(size=(10, 12))
+    data[:, 4:7] -= 2  # negative effect
+    kwargs = dict(n_permutations=200, rng=0, out_type="mask")
+    p_neg = permutation_cluster_1samp_test(
+        data, tail=-1, threshold=dict(start=0, step=-0.2), **kwargs
+    )[2]
+    p_pos = permutation_cluster_1samp_test(
+        -data, tail=1, threshold=dict(start=0, step=0.2), **kwargs
+    )[2]
+    assert_allclose(p_neg, p_pos)
+    assert (p_neg[4:7] < 0.05).all()
+
+
 # 1D gives slices, 2D+ gives boolean masks
 @pytest.mark.parametrize("shape", ((11,), (11, 3), (11, 1, 2)))
 @pytest.mark.parametrize("out_type", ("mask", "indices"))

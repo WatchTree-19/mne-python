@@ -791,6 +791,8 @@ def _time_frequency_loop(X, Ws, output, use_fft, mode, decim, weights=None):
         tfrs.real *= 2 / (weights * weights.conj()).real.sum(axis=-3)
         if output == "avg_power_itc":  # weight itc by the number of tapers
             tfrs.imag = tfrs.imag / n_tapers
+    elif output == "itc":
+        tfrs /= n_tapers
 
     return tfrs
 

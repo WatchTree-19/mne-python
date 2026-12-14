@@ -1948,6 +1948,18 @@ def test_combine_tfr_error_catch(average_tfr):
         combine_tfr([average_tfr_taper, average_tfr_taper])
 
 
+def test_multitaper_itc_n_tapers():
+    """Test that multitaper ITC is averaged over tapers."""
+    sfreq = 200.0
+    data = np.tile(np.sin(2 * np.pi * 10 * np.arange(400) / sfreq), (5, 1, 1))
+    data += 0.5 * np.random.default_rng(0).normal(size=data.shape)
+    kwargs = dict(sfreq=sfreq, freqs=[10.0], n_cycles=5.0, time_bandwidth=4.0)
+    itc = tfr_array_multitaper(data, output="itc", **kwargs)
+    assert itc.max() <= 1
+    power_itc = tfr_array_multitaper(data, output="avg_power_itc", **kwargs)
+    assert_allclose(itc, power_itc.imag)
+
+
 def test_tfr_get_data(average_tfr, epochs_tfr):
     """Test get_data indexing and copy semantics for AverageTFR and EpochsTFR."""
     for inst in (average_tfr, epochs_tfr):

@@ -1860,11 +1860,13 @@ class EpochAnnotationsMixin:
 
         # Create a new Annotations column that is instantiated as an empty
         # list per Epoch.
-        metadata["annot_onset"] = pd.Series(onset)
-        metadata["annot_duration"] = pd.Series(duration)
-        metadata["annot_description"] = pd.Series(description)
+        # Use the metadata index, which is not 0..n-1 once epochs were dropped.
+        index = metadata.index
+        metadata["annot_onset"] = pd.Series(onset, index=index)
+        metadata["annot_duration"] = pd.Series(duration, index=index)
+        metadata["annot_description"] = pd.Series(description, index=index)
         for k, v in extras.items():
-            metadata[f"annot_{k}"] = pd.Series(v)
+            metadata[f"annot_{k}"] = pd.Series(v, index=index)
 
         # reset the metadata
         self.metadata = metadata

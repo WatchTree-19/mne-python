@@ -5349,6 +5349,22 @@ def test_epochs_annotations_backwards_compat(
     assert lens == want_lens
 
 
+def test_add_annotations_to_metadata_after_drop():
+    """Test that annotations stay with their epoch after dropping epochs."""
+    pd = pytest.importorskip("pandas")
+    names = list("ABCD")
+    raw = RawArray(np.zeros((1, 600)), create_info(1, 100.0, "eeg"))
+    raw.set_annotations(Annotations(np.arange(1, 5) + 0.1, 0.1, names))
+    events = np.c_[np.arange(1, 5) * 100, np.zeros(4, int), np.ones(4, int)]
+    metadata = pd.DataFrame(dict(name=names))
+    epochs = Epochs(
+        raw, events, tmin=0, tmax=0.5, baseline=None, preload=True, metadata=metadata
+    )
+    epochs.drop([1])
+    epochs.add_annotations_to_metadata()
+    assert list(epochs.metadata["annot_description"]) == [["A"], ["C"], ["D"]]
+
+
 def test_epochs_saving_with_annotations(tmp_path):
     """Test Epochs save correctly with Annotations."""
     # start testing with a new Epochs created and

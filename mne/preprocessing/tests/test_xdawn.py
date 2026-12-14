@@ -130,6 +130,19 @@ def test_xdawn_fit():
     pytest.raises(ValueError, xd.fit, epochs)
 
 
+def test_xdawn_event_id_order():
+    """Test that Xdawn results match condition names for any event_id order."""
+    rng = np.random.default_rng(0)
+    codes = np.tile([1, 2, 3], 10)
+    events = np.c_[np.arange(30) * 100, np.zeros(30, int), codes]
+    data = rng.normal(size=(30, 4, 50)) * codes[:, np.newaxis, np.newaxis]
+    info = create_info(4, 100.0, "eeg")
+    epochs = EpochsArray(data, info, events, event_id=dict(a=2, b=3, c=1))
+    xd = Xdawn(n_components=2, correct_overlap=False).fit(epochs)
+    for name in epochs.event_id:
+        assert_allclose(xd.evokeds_[name].data, epochs[name].average().data)
+
+
 def test_xdawn_apply_transform():
     """Test Xdawn apply and transform."""
     # Get data

@@ -436,7 +436,8 @@ class Xdawn(XdawnTransformer):
         filters = filters.reshape(-1, n_filters, filters.shape[-1])
         patterns = patterns.reshape(-1, n_filters, patterns.shape[-1])
         self.filters_, self.patterns_, self.evokeds_ = dict(), dict(), dict()
-        idx = np.argsort([value for _, value in epochs.event_id.items()])
+        # rank of each event code, i.e. its position in the sorted codes
+        idx = np.argsort(np.argsort(list(epochs.event_id.values())))
         for eid, this_filter, this_pattern, this_evo in zip(
             epochs.event_id, filters[idx], patterns[idx], evokeds[idx]
         ):

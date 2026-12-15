@@ -1,0 +1,1 @@
+Fix :class:`mne.decoding.CSP`, :class:`mne.decoding.SPoC`, :class:`mne.decoding.SSD` and :class:`mne.decoding.XdawnTransformer` ignoring parameters changed with ``set_params``, for example by :class:`sklearn.model_selection.GridSearchCV`, by :newcontrib:`Sandeep Singh Rai`.

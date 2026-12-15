@@ -1,0 +1,1 @@
+Fix p-values of :func:`mne.stats.permutation_cluster_1samp_test` and :func:`mne.stats.spatio_temporal_cluster_1samp_test` with TFCE and ``tail=-1``, which ranked the strongest negative effects as the least significant, by :newcontrib:`Sandeep Singh Rai`.
